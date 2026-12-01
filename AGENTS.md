@@ -1,0 +1,71 @@
+# AGENTS.md — iot-system (VOS ERP shell)
+
+The Next.js 16 front end that coordinates **Directus CMS** (subsystem registry, menu
+trees, company profile, subscription tiers) and the **Spring Boot API**
+(authentication, permissions, business operations).
+
+| Item | Value |
+| --- | --- |
+| Remote | `https://github.com/vertextechcorpofficial-create/iot-system` |
+| Default branch | `master` (a legacy `main` also exists; do not push there) |
+| Port | `3000` (`npm run dev`) |
+| Platform guides | [`..\README.md`](../README.md), [`..\CO_DEVELOPER_GUIDE.md`](../CO_DEVELOPER_GUIDE.md), [`..\SUBSYSTEM_ACCESS_GUIDE.md`](../SUBSYSTEM_ACCESS_GUIDE.md) |
+
+## Critical rule: server execution
+
+> [!CAUTION]
+> **NEVER START THE SERVER AUTOMATICALLY.**
+>
+> - Do **not** run `npm run dev`, `npm start`, `next dev`, or any background daemon
+>   unless the user explicitly asks in that turn.
+> - Do not restart or stop a running server as a side effect of editing.
+> - Verify statically only:
+>   ```powershell
+>   npm run lint
+>   npm run typecheck
+>   npm run build   # allowed; non-daemon, heavy
+>   ```
+
+## Next.js version warning
+
+This Next.js has breaking changes. Read `node_modules/next/dist/docs/` before using an
+API, and heed deprecation notices; do not assume the framework you know.
+
+## Module architecture
+
+Every module lives in `src/modules/[subsystem]/[module-name]/` and follows the
+4-layer order `types → services → api → hooks → components`. The full standard is in
+[`.agent/workflows/architecture-rules.md`](.agent/workflows/architecture-rules.md) and
+[`.agent/workflows/create-new-module.md`](.agent/workflows/create-new-module.md).
+
+Strict invariants:
+
+1. `services/` is pure TypeScript — no React, JSX, or UI imports.
+2. `components/` never calls `fetch()` or Directus directly; data arrives via hooks.
+3. Zod schemas in `types/` are the single source of truth for payloads.
+4. Imports use the `@/...` alias; never relative `../../`.
+
+## Auth and access — do not weaken
+
+- `src/middleware.ts` is the gatekeeper: JWT in `vos_access_token`, `role: "ADMIN"`
+  bypasses subsystem and module checks, and company tier gates locked modules.
+- The developer bypasses (`NEXT_PUBLIC_AUTH_DISABLED`, `NEXT_PUBLIC_LOCKED_MODULE_MODE`,
+  mock cookies) are **local-only conveniences**. Never enable them in a deployed
+  environment, never treat them as a security control, and never document them as one.
+- Never log, return, or expose tokens, and never add a route that skips the
+  middleware check.
+
+## Secrets
+
+- Real values live in `.env.local` (git-ignored); `.env.example` stays value-free.
+- Never commit `DIRECTUS_STATIC_TOKEN`, Spring credentials, or API keys in source,
+  fixtures, or docs.
+
+## Commit and push
+
+Commit with a detailed semantic message and push after every change. **`master` is
+protected**: direct pushes are rejected with GH013 ("Changes must be made through a
+pull request"; the required check is "Lint + Typecheck + Build"). Push a feature
+branch and open a PR per [`..\GIT_WORKFLOW_GUIDE.md`](../GIT_WORKFLOW_GUIDE.md);
+never force-push `master`. A change is not done until the PR is open and the local
+branch is pushed.
