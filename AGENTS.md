@@ -69,3 +69,22 @@ pull request"; the required check is "Lint + Typecheck + Build"). Push a feature
 branch and open a PR per [`..\GIT_WORKFLOW_GUIDE.md`](../GIT_WORKFLOW_GUIDE.md);
 never force-push `master`. A change is not done until the PR is open and the local
 branch is pushed.
+
+
+## Deployment bundle & environment files
+
+- `.env.example` is the tracked contract template. A broad `.env*` ignore must negate
+  it (`!.env.example`) wherever the template is tracked; live `.env` / `.env.local`
+  and live state databases stay untracked.
+- **Private containers only:** one deliberate migration snapshot may be tracked in
+  `deployment-bundle/` (manifest, restore README, env template, current config/state).
+  Refresh it by hand; runtime writes must never flow into it.
+- No bundle, live env file, or state data may enter a public remote. The public
+  surfaces in this workspace are `vertextechcorpofficial-create/iot-system`,
+  `vertextechcorpofficial-create/employee-relations`, and DSM's `system/` mirror
+  `Xerman09/Men2-Vertex-SolarMonitoring`.
+- A bundle must stay out of a publicly mirrored subtree.
+- Bundles exclude `node_modules`, `.next`, caches, logs, and whole-repository archives.
+
+- Public remote: no env, tokens, or state data. Keep `.env.local` untracked and never add a bundle here.
+
