@@ -174,3 +174,26 @@ changing roles or permissions; and rotating credentials held in the database.
   target database or collection, the rows affected, and a rollback plan. Then wait.
 - Approval is per-change. "Fix the data" is not blanket permission, and approval
   of one write never authorizes another.
+## Ergonomic UI
+
+Every interface must be ergonomic on desktop and mobile. Ergonomics is a requirement,
+not a polish pass: if a control is hard to reach, read, hit, or recover from, the
+interface is not done.
+
+- Put primary actions where the hand already is: the bottom dock / thumb zone on mobile,
+  the screen edge or an in-flow panel on desktop. Never make the operator stretch.
+- Touch targets are at least 44x44 CSS px on coarse pointers and 24x24 on fine pointers;
+  keep at least 8 px between destructive controls.
+- Respect safe areas, dynamic viewports (100dvh), and the on-screen keyboard; fixed
+  chrome must never cover the focused control.
+- One-handed phone use must be possible: frequent actions sit in the bottom 40% of the
+  viewport, and drawers dismiss by tap or swipe.
+- Text stays readable at a glance: at least 16 px body text on mobile, tabular numerals
+  for live values, and the contrast rules in this file.
+- Every state is reachable and reversible: loading, empty, error, offline, and an undo
+  path for destructive actions. Never trap the operator in a flow.
+- Keyboard and pointer parity: every pointer action has a keyboard path, visible focus,
+  and no hover-only controls.
+- No motion, layout shift, or auto-focus that moves the target while the operator is
+  reaching for it.
+- Verify at a 360x640 phone viewport and a desktop window before calling the UI done.
