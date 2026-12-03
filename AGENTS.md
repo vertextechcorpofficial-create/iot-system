@@ -157,3 +157,20 @@ anything until the user says go.
   not approval.
 - Read-only inspection (reading files, git status, git log) is always allowed.
 - Once approved, execute only what was agreed; if the scope changes, stop and ask again.
+
+## Database changes need explicit permission
+
+Never modify the database without the user's explicit permission in the current
+conversation. This covers every store: the central Directus/MySQL instance, local
+SQLite files, JSON state files, and stateful config.
+
+A database change includes: creating, altering or dropping collections/tables,
+fields, indexes or relations; inserting, updating or deleting rows; seeding,
+truncating or restoring a dump; running migrations or schema provisioners;
+changing roles or permissions; and rotating credentials held in the database.
+
+- Read-only queries, schema inspection and exporting read results are allowed.
+- If a task seems to need a write, stop and present the exact statement(s), the
+  target database or collection, the rows affected, and a rollback plan. Then wait.
+- Approval is per-change. "Fix the data" is not blanket permission, and approval
+  of one write never authorizes another.
