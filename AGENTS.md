@@ -105,3 +105,19 @@ width-resizable on desktop:
   mobile-dock states keep their existing behaviour.
 - Keep keyboard focus visible on the handle and suppress width transitions while
   dragging.
+
+
+## README and system context
+
+Every system must have a `README.md` at its container root and, when it has one, inside
+`system/`. The README is the context document; `AGENTS.md` holds the operating rules.
+
+Each README opens with a `## System context` section covering:
+
+- what the system is, and what it owns and does not own
+- the runtime entry point and port
+- repository topology (parent, mirror/submodule, branch)
+- upstream and downstream dependencies
+- current status and known gaps
+
+A missing README, or a README without that section, leaves the system undocumented.
