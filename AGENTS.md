@@ -121,3 +121,22 @@ Each README opens with a `## System context` section covering:
 - current status and known gaps
 
 A missing README, or a README without that section, leaves the system undocumented.
+
+
+## Deployment bundle layout and sync
+
+A deployment bundle is a restore snapshot of the application's `system/` tree.
+
+- Payload files live under `<bundle>/system/` and mirror the application's `system/`
+  layout one-for-one: `system/data/x.json` in the app is `<bundle>/system/data/x.json`.
+- Restoring is a direct copy: `Copy-Item <bundle>/system/* system/ -Recurse -Force`.
+  Do not flatten paths, rename files, or add a second nesting level inside `system/`.
+- Bundle metadata (`MANIFEST.json`, `README-DEPLOY.txt`, apply scripts) stays at the
+  bundle root and is never copied into the application.
+- Manifests record each payload `path` relative to `system/` and declare
+  `restoreRoot: "system"`.
+- Keep the bundle in sync: whenever a bundled file under `system/` changes, update the
+  matching file under `<bundle>/system/` and regenerate the manifest in the same change.
+  A stale bundle is a broken restore, not a snapshot.
+- Bundles contain secrets and state; they belong in private repositories only and never
+  in a publicly mirrored subtree.
