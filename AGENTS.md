@@ -1,4 +1,4 @@
-# AGENTS.md ??? iot-system (VOS ERP shell)
+# AGENTS.md — iot-system (VOS ERP shell)
 
 The Next.js 16 front end that coordinates **Directus CMS** (subsystem registry, menu
 trees, company profile, subscription tiers) and the **Spring Boot API**
@@ -34,18 +34,18 @@ API, and heed deprecation notices; do not assume the framework you know.
 ## Module architecture
 
 Every module lives in `src/modules/[subsystem]/[module-name]/` and follows the
-4-layer order `types ??? services ??? api ??? hooks ??? components`. The full standard is in
+4-layer order `types → services → api → hooks → components`. The full standard is in
 [`.agent/workflows/architecture-rules.md`](.agent/workflows/architecture-rules.md) and
 [`.agent/workflows/create-new-module.md`](.agent/workflows/create-new-module.md).
 
 Strict invariants:
 
-1. `services/` is pure TypeScript ??? no React, JSX, or UI imports.
+1. `services/` is pure TypeScript — no React, JSX, or UI imports.
 2. `components/` never calls `fetch()` or Directus directly; data arrives via hooks.
 3. Zod schemas in `types/` are the single source of truth for payloads.
 4. Imports use the `@/...` alias; never relative `../../`.
 
-## Auth and access ??? do not weaken
+## Auth and access — do not weaken
 
 - `src/middleware.ts` is the gatekeeper: JWT in `vos_access_token`, `role: "ADMIN"`
   bypasses subsystem and module checks, and company tier gates locked modules.
@@ -136,8 +136,10 @@ A deployment bundle is a restore snapshot of the application's `system/` tree.
 - Manifests record each payload `path` relative to `system/` and declare
   `restoreRoot: "system"`.
 - Keep the bundle in sync with the tree, not with its current file list: update the
-  matching file under `<bundle>/system/` and regenerate the manifest in the same change.
-  A stale bundle is a broken restore, not a snapshot.
+  matching `<bundle>/system/` file whenever a bundled file under `system/` changes, and
+  **add a new `<bundle>/system/` entry whenever a new suitable file is created under
+  `system/`** (env, state, config, persistent data, deployment metadata). Regenerate the
+  manifest in the same change. A bundle missing a newly created suitable file is
+  incomplete even when every listed file still matches.
 - Bundles contain secrets and state; they belong in private repositories only and never
   in a publicly mirrored subtree.
-
