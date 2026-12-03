@@ -197,3 +197,31 @@ interface is not done.
 - No motion, layout shift, or auto-focus that moves the target while the operator is
   reaching for it.
 - Verify at a 360x640 phone viewport and a desktop window before calling the UI done.
+
+
+## Loading and processing states
+
+Every operation that is not instant must show that it is working, in the place where the
+result will appear. This is not about micro-interactions; it is about anything a person
+can wait on.
+
+- Show the busy state immediately when the action starts, not after a timeout, and clear
+  it on both the success and the failure path.
+- Put it in the element that will hold the result (skeleton, placeholder, or spinner plus
+  a short label) and reserve the space so the layout does not jump.
+- Live media: a camera tile, map layer or stream shows a connecting state until the first
+  frame arrives. If that fails or times out it becomes "offline - reconnect", never an
+  endless spinner and never a blank tile that looks ready.
+- Lists, tables and detail panes show a skeleton while fetching; never show an empty
+  state while a request is still running.
+- Buttons and forms disable the control while submitting, show progress on it, and
+  prevent duplicate submits; re-enable it when the request settles.
+- Reconnects, re-syncs, uploads and report generation follow the same rule, including
+  their retry and backoff attempts.
+- Loading, empty, error and offline are four distinct states; never collapse them.
+- Use `aria-busy` and `role="status"` (or an accessible label) so the state is announced,
+  and keep it readable without colour alone.
+- Never invent fake progress percentages; use an indeterminate indicator unless real
+  progress is known.
+- Work under roughly 300 ms may skip the indicator; do not flash a spinner for it.
+- One component's loading state must not block unrelated parts of the screen.
