@@ -88,3 +88,20 @@ branch is pushed.
 
 - Public remote: no env, tokens, or state data. Keep `.env.local` untracked and never add a bundle here.
 
+
+
+## Resizable sidebars
+
+Every navigation sidebar, and every persistent side panel that behaves like one, must be
+width-resizable on desktop:
+
+- A drag handle sits on the sidebar's inner edge. Width is clamped to a per-system
+  minimum and maximum; never below 200 px when expanded.
+- The handle is a focusable `role="separator"` with keyboard resizing: `Left`/`Right`
+  by 16 px (`Shift` 32 px), `Home`/`End` for the bounds, and double-click to reset.
+  This is the non-dragging alternative required by WCAG 2.5.7.
+- Persist the width per sidebar in `localStorage` and clamp it when read.
+- Disable resizing below the desktop breakpoint; collapsed, icon-rail, off-canvas and
+  mobile-dock states keep their existing behaviour.
+- Keep keyboard focus visible on the handle and suppress width transitions while
+  dragging.
