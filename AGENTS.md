@@ -86,11 +86,16 @@ system must require a sign-in for every request.
 - There are no anonymous display modes. An unattended screen (signage, wall display,
   kiosk) signs in with its own session and keeps that session; it is not made public to
   avoid the login.
-- Bootstrap credential: `iot` / `iot`, one shared operator account per system, until each
-  system has real accounts. It lives in the system's untracked `.env`, never in tracked
-  source, never in a client bundle, never in a log line.
-- `iot` / `iot` is a bootstrap credential, not a permanent one: do not weaken hashing,
-  session handling, rate limiting, or constant-time comparison to accommodate it.
+- Bootstrap credential, and only when no logins are present: `iot` / `iot`, one shared
+  operator account per system. Provision it only to a system that has no working login
+  yet, so a fresh install has a first way in. If any login already exists - a dashboard
+  account, users in the database, NVR credentials, or credentials already in `.env` -
+  do not add, reset, or overwrite `iot` / `iot`; leave the existing logins untouched.
+  It lives in the system's untracked `.env`, never in tracked source, never in a client
+  bundle, never in a log line.
+- When provisioned, `iot` / `iot` is a bootstrap credential, not a permanent one: do not
+  weaken hashing, session handling, rate limiting, or constant-time comparison to
+  accommodate it.
 - Sign-in issues an `HttpOnly`, `SameSite` session cookie (`Secure` when TLS terminates
   here), rate-limits failures, and compares secrets in constant time.
 - Migration path: when a system gains real account storage, move users and roles into its
