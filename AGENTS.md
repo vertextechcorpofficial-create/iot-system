@@ -71,6 +71,32 @@ never force-push `master`. A change is not done until the PR is open and the loc
 branch is pushed.
 
 
+## Local network exposure and sign-in
+
+Every system must be reachable from the local network once it is running, and every
+system must require a sign-in for every request.
+
+- Bind to the LAN interface (`HOST=0.0.0.0` or the machine's LAN address), not
+  loopback-only. Document the port and the URL operators use.
+- LAN exposure is not public exposure: never port-forward, tunnel, or publish a system
+  to the internet without TLS and an access gate in front of it.
+- Authentication is enforced server-side on every route and API, including `/` and
+  `/health`. The sign-in route and the static assets needed to render the sign-in page
+  are the only unauthenticated responses.
+- There are no anonymous display modes. An unattended screen (signage, wall display,
+  kiosk) signs in with its own session and keeps that session; it is not made public to
+  avoid the login.
+- Bootstrap credential: `iot` / `iot`, one shared operator account per system, until each
+  system has real accounts. It lives in the system's untracked `.env`, never in tracked
+  source, never in a client bundle, never in a log line.
+- `iot` / `iot` is a bootstrap credential, not a permanent one: do not weaken hashing,
+  session handling, rate limiting, or constant-time comparison to accommodate it.
+- Sign-in issues an `HttpOnly`, `SameSite` session cookie (`Secure` when TLS terminates
+  here), rate-limits failures, and compares secrets in constant time.
+- Migration path: when a system gains real account storage, move users and roles into its
+  database - `iot_`-prefixed tables in the existing IoT database - and retire the shared
+  bootstrap credential. The rule itself does not change: LAN-open, sign-in on everything.
+
 ## Deployment bundle & environment files
 
 - `.env.example` is the tracked contract template. A broad `.env*` ignore must negate
