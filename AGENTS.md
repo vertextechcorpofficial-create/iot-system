@@ -142,6 +142,10 @@ width-resizable on desktop:
 
 Every system must have a `README.md` at its container root and, when it has one, inside
 `system/`. The README is the context document; `AGENTS.md` holds the operating rules.
+`AGENTS.md` lives only at the container root. Never add or keep one inside
+`system/`: that tree is published as its own repository and inherits the container
+rules. A `system/AGENTS.md` duplicates authority and must be deleted.
+
 
 Each README opens with a `## System context` section covering:
 
