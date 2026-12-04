@@ -76,9 +76,9 @@ branch is pushed.
 - `.env.example` is the tracked contract template. A broad `.env*` ignore must negate
   it (`!.env.example`) wherever the template is tracked; live `.env` / `.env.local`
   and live state databases stay untracked.
-- **Private containers only:** one deliberate migration snapshot may be tracked in
-  `deployment-bundle/` (manifest, restore README, env template, current config/state).
-  Refresh it by hand; runtime writes must never flow into it.
+- **Private containers only:** one deliberate migration archive may be tracked in
+  `deployment-bundle/` as `deployment-bundle.zip` plus its `MANIFEST.json` and
+  `README-DEPLOY.txt`. Refresh it by hand; runtime writes must never flow into it.
 - No bundle, live env file, or state data may enter a public remote. The public
   surfaces in this workspace are `vertextechcorpofficial-create/iot-system`,
   `vertextechcorpofficial-create/employee-relations`, and DSM's `system/` mirror
@@ -125,25 +125,24 @@ A missing README, or a README without that section, leaves the system undocument
 
 ## Deployment bundle layout and sync
 
-A deployment bundle is a restore snapshot of the application's `system/` tree.
+A deployment bundle is one zip archive plus its manifest, tracked side by side.
 
-- Payload files live under `<bundle>/system/` and mirror the application's `system/`
-  layout one-for-one: `system/data/x.json` in the app is `<bundle>/system/data/x.json`.
-- Restoring is a direct copy: `Copy-Item <bundle>/system/* system/ -Recurse -Force`.
-  Do not flatten paths, rename files, or add a second nesting level inside `system/`.
-- Bundle metadata (`MANIFEST.json`, `README-DEPLOY.txt`, apply scripts) stays at the
-  bundle root and is never copied into the application.
-- Manifests record each payload `path` relative to `system/` and declare
-  `restoreRoot: "system"`.
-- Keep the bundle in sync with the tree, not with its current file list: update the
-  matching `<bundle>/system/` file whenever a bundled file under `system/` changes, and
-  **add a new `<bundle>/system/` entry whenever a new suitable file is created under
-  `system/`** (env, state, config, persistent data, deployment metadata). Regenerate the
-  manifest in the same change. A bundle missing a newly created suitable file is
-  incomplete even when every listed file still matches.
+- The archive is `deployment-bundle/deployment-bundle.zip`. It contains only the payload
+  files, at paths relative to the application's `system/` directory: no top-level
+  `system/` folder and no extra nesting.
+- Restore by extracting it inside `system/`:
+  `Expand-Archive deployment-bundle.zip -DestinationPath system -Force`.
+- `deployment-bundle/MANIFEST.json` sits beside the archive, never inside it. It lists
+  every payload `path` relative to `system/` with size and SHA-256, and declares
+  `restoreRoot: "system"` and `artifact: "deployment-bundle.zip"`.
+- `deployment-bundle/README-DEPLOY.txt`, and any apply script, also sits beside the
+  archive and is never extracted into the application.
+- Keep the archive and its manifest in sync with the tree, not with their current file
+  list: rebuild both whenever a bundled file under `system/` changes, and when a new
+  suitable file is created under `system/` (env, state, config, persistent data). A
+  stale pair is a broken restore.
 - Bundles contain secrets and state; they belong in private repositories only and never
   in a publicly mirrored subtree.
-
 
 ## Propose before modifying
 
