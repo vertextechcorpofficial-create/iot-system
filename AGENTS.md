@@ -103,7 +103,7 @@ system must require a sign-in for every request.
   it (`!.env.example`) wherever the template is tracked; live `.env` / `.env.local`
   and live state databases stay untracked.
 - **Private containers only:** one deliberate migration archive may be tracked in
-  `deployment-bundle/` as `deployment-bundle.zip` plus its `MANIFEST.json` and
+  `deployment-bundle/` as `<system>-deployment-bundle.zip` plus its `MANIFEST.json` and
   `README-DEPLOY.txt`. Refresh it by hand; runtime writes must never flow into it.
 - No bundle, live env file, or state data may enter a public remote. The public
   surfaces in this workspace are `vertextechcorpofficial-create/iot-system`,
@@ -153,14 +153,15 @@ A missing README, or a README without that section, leaves the system undocument
 
 A deployment bundle is one zip archive plus its manifest, tracked side by side.
 
-- The archive is `deployment-bundle/deployment-bundle.zip`. It contains only the payload
+- The archive is `deployment-bundle/<system>-deployment-bundle.zip`, where `<system>` is the system's
+  short kebab-case name (for example `access-control`). It contains only the payload
   files, at paths relative to the application's `system/` directory: no top-level
   `system/` folder and no extra nesting.
 - Restore by extracting it inside `system/`:
-  `Expand-Archive deployment-bundle.zip -DestinationPath system -Force`.
+  `Expand-Archive <system>-deployment-bundle.zip -DestinationPath system -Force`.
 - `deployment-bundle/MANIFEST.json` sits beside the archive, never inside it. It lists
   every payload `path` relative to `system/` with size and SHA-256, and declares
-  `restoreRoot: "system"` and `artifact: "deployment-bundle.zip"`.
+  `restoreRoot: "system"` and `artifact: "<system>-deployment-bundle.zip"`.
 - `deployment-bundle/README-DEPLOY.txt`, and any apply script, also sits beside the
   archive and is never extracted into the application.
 - Keep the archive and its manifest in sync with the tree, not with their current file
